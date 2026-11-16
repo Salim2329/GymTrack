@@ -34,4 +34,24 @@ void main() {
       expect(validate('abcdefgh'), isNull);
     });
   });
+  group('Validators.optionalInRange', () {
+    final height = Validators.optionalInRange(
+      field: 'La taille',
+      min: 50,
+      max: 280,
+      integer: true,
+    );
+
+    test('accepte un champ vide', () => expect(height(''), isNull));
+    test(
+      'accepte une valeur dans la plage',
+      () => expect(height('178'), isNull),
+    );
+    test('refuse hors plage', () => expect(height('20'), isNotNull));
+    test(
+      'refuse un décimal pour un entier',
+      () => expect(height('178,5'), isNotNull),
+    );
+    test('refuse du texte', () => expect(height('abc'), isNotNull));
+  });
 }

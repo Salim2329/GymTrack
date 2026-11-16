@@ -36,4 +36,30 @@ abstract final class Validators {
       return null;
     };
   }
+
+  /// Accepte « 75,5 » comme « 75.5 ». Retourne null si invalide ou vide.
+  static double? parseNumber(String? value) {
+    final text = (value ?? '').trim().replaceAll(',', '.');
+    return double.tryParse(text);
+  }
+
+  /// Champ facultatif : vide accepté, sinon un nombre dans [min, max].
+  static String? Function(String?) optionalInRange({
+    required String field,
+    required double min,
+    required double max,
+    bool integer = false,
+  }) {
+    return (value) {
+      if (value == null || value.trim().isEmpty) return null;
+      final number = parseNumber(value);
+      if (number == null || (integer && number != number.roundToDouble())) {
+        return '$field doit être ${integer ? 'un nombre entier' : 'un nombre'}.';
+      }
+      if (number < min || number > max) {
+        return '$field doit être compris entre ${min.round()} et ${max.round()}.';
+      }
+      return null;
+    };
+  }
 }

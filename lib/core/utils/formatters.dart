@@ -1,0 +1,48 @@
+abstract final class Formatters {
+  static const _months = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+  static const _kgToLb = 2.20462;
+
+  static String duration(Duration d) {
+    if (d.inHours == 0) return '${d.inMinutes} min';
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    return '${d.inHours} h $minutes';
+  }
+
+  /// Volume arrondi, avec séparateur de milliers : « 1 630 kg ».
+  static String volume(double kg, {bool inPounds = false}) {
+    final value = (inPounds ? kg * _kgToLb : kg).round();
+    final grouped = value.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ' ',
+    );
+    return '$grouped ${inPounds ? 'lb' : 'kg'}';
+  }
+
+  /// Poids corporel avec une décimale si nécessaire : « 75 kg », « 75,5 kg ».
+  static String weight(double kg, {bool inPounds = false}) {
+    final value = inPounds ? kg * _kgToLb : kg;
+    var text = value.toStringAsFixed(1).replaceAll('.', ',');
+    if (text.endsWith(',0')) text = text.substring(0, text.length - 2);
+    return '$text ${inPounds ? 'lb' : 'kg'}';
+  }
+
+  static String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+  static String date(DateTime d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year}';
+  }
+}

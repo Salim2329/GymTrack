@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +8,10 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../shared/widgets/placeholder_page.dart';
+import 'app_shell.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -15,15 +19,23 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
   static const dashboard = '/dashboard';
+  static const workouts = '/workouts';
+  static const statistics = '/statistics';
+  static const history = '/history';
+  static const profile = '/profile';
+  static const profileEdit = '/profile/edit';
 
   static const publicRoutes = {login, register, forgotPassword};
 }
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authStateProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -38,12 +50,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isLoggedIn = auth.value != null;
       final isPublic = AppRoutes.publicRoutes.contains(location);
 
-      if (!isLoggedIn) {
-        return isPublic ? null : AppRoutes.login;
-      }
-      if (isPublic || location == AppRoutes.splash) {
-        return AppRoutes.dashboard;
-      }
+      if (!isLoggedIn) return isPublic ? null : AppRoutes.login;
+      if (isPublic || location == AppRoutes.splash) return AppRoutes.dashboard;
       return null;
     },
     routes: [
@@ -63,9 +71,67 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
       ),
-      GoRoute(
-        path: AppRoutes.dashboard,
-        builder: (context, state) => const DashboardPage(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.dashboard,
+                builder: (context, state) => const DashboardPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.workouts,
+                builder: (context, state) => const PlaceholderPage(
+                  title: 'Workout',
+                  icon: Icons.fitness_center,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.statistics,
+                builder: (context, state) => const PlaceholderPage(
+                  title: 'Statistiques',
+                  icon: Icons.bar_chart,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.history,
+                builder: (context, state) => const PlaceholderPage(
+                  title: 'Historique',
+                  icon: Icons.history,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfilePage(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const EditProfilePage(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

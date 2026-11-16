@@ -1,71 +1,194 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_router.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../shared/widgets/app_bottom_navigation.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/empty_state_view.dart';
+import '../../../../shared/widgets/error_view.dart';
+import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import '../../../../shared/widgets/progress_card.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/stat_card.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../history/domain/entities/workout_session_summary.dart';
+import '../../../history/presentation/providers/history_providers.dart';
+import '../../../profile/domain/entities/user_profile.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../domain/dashboard_stats.dart';
+import '../providers/dashboard_providers.dart';
 
-/// Page provisoire : aperçu du design system (données d'exemple).
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(userProfileProvider).value;
+    final user = ref.watch(currentUserProvider);
+    final stats = ref.watch(dashboardStatsProvider);
+
+    final rawName = profile?.displayName ?? user?.displayName ?? '';
+    final name = rawName.trim().isEmpty ? 'athlète' : rawName.trim();
+    final inPounds = profile?.weightUnit == WeightUnit.lb;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GymTrack'),
-        actions: [
-          IconButton(
-            tooltip: 'Se déconnecter',
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(authControllerProvider.notifier).signOut(),
-          ),
-        ],
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            const Text(
-              'GymTrack – Firebase connecté',
-              style: AppTextStyles.caption,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const ProgressCard(
-              title: 'Objectif de la semaine',
-              valueLabel: '3 / 4 séances',
-              progress: 0.75,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Row(
-              children: [
-                Expanded(
-                  child: StatCard(value: '12', label: 'Séances'),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: StatCard(value: '9 h 40', label: 'Durée'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            PrimaryButton(label: 'Démarrer une séance', onPressed: () {}),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(title: 'Dernières séances'),
-          ],
+        child: stats.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: Failure.from(error).message,
+            onRetry: () => ref.invalidate(completedSessionsProvider),
+          ),
+          data: (data) => _DashboardContent(
+            name: name,
+            stats: data,
+            profile: profile,
+            inPounds: inPounds,
+          ),
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: 0,
-        onSelected: (_) {},
+    );
+  }
+}
+
+class _DashboardContent extends StatelessWidget {
+  const _DashboardContent({
+    required this.name,
+    required this.stats,
+    required this.profile,
+    required this.inPounds,
+  });
+
+  final String name;
+  final DashboardStats stats;
+  final UserProfile? profile;
+  final bool inPounds;
+
+  @override
+  Widget build(BuildContext context) {
+    final weightKg = profile?.currentWeightKg;
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        const Text('Bonjour', style: AppTextStyles.caption),
+        Text(name, style: AppTextStyles.headline),
+        const SizedBox(height: AppSpacing.lg),
+        PrimaryButton(
+          label: 'Démarrer une séance',
+          icon: Icons.play_arrow,
+          onPressed: () => context.go(AppRoutes.workouts),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: StatCard(
+                value: '${stats.sessionsThisWeek}',
+                label: 'Séances cette semaine',
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: StatCard(
+                value: '${stats.totalSessions}',
+                label: 'Séances au total',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: StatCard(
+                value: Formatters.duration(stats.durationThisWeek),
+                label: 'Durée cette semaine',
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: StatCard(
+                value: Formatters.volume(
+                  stats.volumeThisWeekKg,
+                  inPounds: inPounds,
+                ),
+                label: 'Volume cette semaine',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        StatCard(
+          value: weightKg == null
+              ? '—'
+              : Formatters.weight(weightKg, inPounds: inPounds),
+          label: weightKg == null
+              ? 'Poids actuel (à renseigner dans ton profil)'
+              : 'Poids actuel',
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const SectionHeader(title: 'Dernières séances'),
+        const SizedBox(height: AppSpacing.sm),
+        if (stats.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: EmptyStateView(
+                icon: Icons.fitness_center,
+                title: "Aucune séance pour l'instant",
+                message: 'Termine ta première séance : tes statistiques apparaîtront ici.',
+              ),
+            ),
+          )
+        else
+          for (final session in stats.recentSessions) ...[
+            _SessionTile(session: session, inPounds: inPounds),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+      ],
+    );
+  }
+}
+
+class _SessionTile extends StatelessWidget {
+  const _SessionTile({required this.session, required this.inPounds});
+
+  final WorkoutSessionSummary session;
+  final bool inPounds;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(session.name, style: AppTextStyles.body),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    '${Formatters.shortDate(session.startedAt)} · '
+                    '${Formatters.duration(session.duration)}',
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              Formatters.volume(session.totalVolumeKg, inPounds: inPounds),
+              style: AppTextStyles.body.copyWith(color: AppColors.primary),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -8,6 +8,10 @@ import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
+import 'package:flutter/foundation.dart';
+
+import '../../../profile/presentation/providers/profile_repository_provider.dart';
+
 final firebaseAuthProvider = Provider<FirebaseAuth>(
   (ref) => FirebaseAuth.instance,
 );
@@ -40,8 +44,24 @@ class AuthController extends AsyncNotifier<void> {
     required String name,
     required String email,
     required String password,
-  }) =>
-      _run(() => _repo.register(name: name, email: email, password: password));
+  }) => _run(() async {
+    await _repo.register(name: name, email: email, password: password);
+    final user = _repo.currentUser;
+    if (user == null) return;
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .createProfileIfMissing(
+            uid: user.uid,
+            displayName: name.trim(),
+            email: user.email,
+          );
+    } catch (e) {
+      // Le compte existe : on ne fait pas échouer l'inscription.
+      // Le profil pourra être complété depuis « Modifier le profil ».
+      debugPrint('Création du profil impossible : $e');
+    }
+  });
 
   Future<bool> sendPasswordReset(String email) =>
       _run(() => _repo.sendPasswordReset(email));
