@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1052572955642",
+    "project_id": "gymtrack-34c69",
+    "storage_bucket": "gymtrack-34c69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1052572955642:android:d0cad98caa4f4b8b4a6a43",
+        "android_client_info": {
+          "package_name": "com.example.gymtrack"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPPe4vifoHn9JTEbBQZR_0m2vHYQTWlKs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
