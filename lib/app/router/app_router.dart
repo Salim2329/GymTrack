@@ -13,6 +13,11 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_shell.dart';
 
+import '../../features/exercises/presentation/pages/exercise_detail_page.dart';
+import '../../features/exercises/presentation/pages/exercise_form_page.dart';
+import '../../features/exercises/presentation/pages/exercise_library_page.dart';
+import '../../features/workout_plans/presentation/pages/workouts_home_page.dart';
+
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
@@ -26,6 +31,11 @@ abstract final class AppRoutes {
   static const profileEdit = '/profile/edit';
 
   static const publicRoutes = {login, register, forgotPassword};
+
+  static const exercises = '/workouts/exercises';
+  static const exerciseNew = '/workouts/exercises/new';
+  static String exerciseDetail(String id) => '$exercises/$id';
+  static String exerciseEdit(String id) => '$exercises/$id/edit';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -87,10 +97,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.workouts,
-                builder: (context, state) => const PlaceholderPage(
-                  title: 'Workout',
-                  icon: Icons.fitness_center,
-                ),
+                builder: (context, state) => const WorkoutsHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'exercises',
+                    builder: (context, state) => const ExerciseLibraryPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const ExerciseFormPage(),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => ExerciseDetailPage(
+                          exerciseId: state.pathParameters['id']!,
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            parentNavigatorKey: _rootNavigatorKey,
+                            builder: (context, state) => ExerciseFormPage(
+                              exerciseId: state.pathParameters['id'],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
