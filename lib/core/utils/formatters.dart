@@ -45,4 +45,12 @@ abstract final class Formatters {
     String two(int n) => n.toString().padLeft(2, '0');
     return '${two(d.day)}/${two(d.month)}/${d.year}';
   }
+
+  /// Temps de repos : « 45 s », « 1 min », « 1 min 30 ».
+  static String restTime(int seconds) {
+    if (seconds < 60) return '$seconds s';
+    final minutes = seconds ~/ 60;
+    final rest = seconds % 60;
+    return rest == 0 ? '$minutes min' : '$minutes min $rest';
+  }
 }

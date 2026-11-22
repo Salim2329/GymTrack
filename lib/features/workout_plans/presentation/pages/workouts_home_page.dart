@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_dimens.dart';
-import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../shared/widgets/empty_state_view.dart';
+import '../../../../shared/widgets/error_view.dart';
+import '../../../../shared/widgets/loading_view.dart';
+import '../../../../shared/widgets/section_header.dart';
+import '../../domain/plan_logic.dart';
+import '../providers/workout_plan_providers.dart';
+import '../widgets/plan_card.dart';
+import '../../domain/entities/workout_plan.dart';
 
-class WorkoutsHomePage extends StatelessWidget {
+class WorkoutsHomePage extends ConsumerWidget {
   const WorkoutsHomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plansAsync = ref.watch(plansProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Workout')),
       body: ListView(
@@ -24,13 +35,73 @@ class WorkoutsHomePage extends StatelessWidget {
               onTap: () => context.push(AppRoutes.exercises),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Programmes et séances : prochaines étapes.',
-            style: AppTextStyles.caption,
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(
+            title: 'Mes programmes',
+            actionLabel: 'Nouveau',
+            onAction: () => context.push(AppRoutes.planNew),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ...plansAsync.when(
+            loading: () => const [SizedBox(height: 120, child: LoadingView())],
+            error: (error, _) => [
+              SizedBox(
+                height: 220,
+                child: ErrorView(
+                  message: Failure.from(error).message,
+                  onRetry: () => ref.invalidate(plansProvider),
+                ),
+              ),
+            ],
+            data: (plans) => _planWidgets(context, plans),
           ),
         ],
       ),
     );
+  }
+
+  List<Widget> _planWidgets(BuildContext context, List<WorkoutPlan> plans) {
+    final sorted = PlanLogic.sortForDisplay(plans);
+    final active = sorted.where((p) => p.isActive).toList();
+    final archived = sorted.where((p) => !p.isActive).toList();
+
+    if (sorted.isEmpty) {
+      return [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: EmptyStateView(
+              icon: Icons.event_note,
+              title: 'Aucun programme',
+              message: 'Crée un programme pour organiser tes séances.',
+              actionLabel: 'Créer un programme',
+              onAction: () => context.push(AppRoutes.planNew),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      for (final plan in active) ...[
+        PlanCard(
+          plan: plan,
+          onTap: () => context.push(AppRoutes.planDetail(plan.id)),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      if (archived.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.md),
+        const SectionHeader(title: 'Archivés'),
+        const SizedBox(height: AppSpacing.sm),
+        for (final plan in archived) ...[
+          PlanCard(
+            plan: plan,
+            onTap: () => context.push(AppRoutes.planDetail(plan.id)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ],
+    ];
   }
 }

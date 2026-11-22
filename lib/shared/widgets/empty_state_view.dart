@@ -46,8 +46,8 @@ class EmptyStateView extends StatelessWidget {
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: 220,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
                 child: PrimaryButton(label: actionLabel!, onPressed: onAction),
               ),
             ],

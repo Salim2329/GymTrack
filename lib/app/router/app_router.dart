@@ -18,6 +18,10 @@ import '../../features/exercises/presentation/pages/exercise_form_page.dart';
 import '../../features/exercises/presentation/pages/exercise_library_page.dart';
 import '../../features/workout_plans/presentation/pages/workouts_home_page.dart';
 
+import '../../features/workout_plans/presentation/pages/exercise_picker_page.dart';
+import '../../features/workout_plans/presentation/pages/plan_detail_page.dart';
+import '../../features/workout_plans/presentation/pages/plan_editor_page.dart';
+
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
@@ -36,6 +40,11 @@ abstract final class AppRoutes {
   static const exerciseNew = '/workouts/exercises/new';
   static String exerciseDetail(String id) => '$exercises/$id';
   static String exerciseEdit(String id) => '$exercises/$id/edit';
+
+  static const planNew = '/workouts/plans/new';
+  static String planDetail(String id) => '/workouts/plans/$id';
+  static String planEdit(String id) => '/workouts/plans/$id/edit';
+  static const exercisePicker = '/workouts/exercise-picker';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -124,6 +133,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         ],
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'plans/new',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const PlanEditorPage(),
+                  ),
+                  GoRoute(
+                    path: 'plans/:id',
+                    builder: (context, state) =>
+                        PlanDetailPage(planId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) =>
+                            PlanEditorPage(planId: state.pathParameters['id']),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'exercise-picker',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ExercisePickerPage(),
                   ),
                 ],
               ),

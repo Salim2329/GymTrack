@@ -28,7 +28,9 @@ class ExerciseDetailPage extends ConsumerWidget {
     final confirmed = await ConfirmDialog.show(
       context,
       title: 'Supprimer cet exercice ?',
-      message: 'Il sera retiré de ta bibliothèque et de tes favoris.',
+      message:
+          'Il sera retiré de ta bibliothèque et de tes favoris. Dans tes '
+          'programmes, il apparaîtra comme « Exercice supprimé ».',
       confirmLabel: 'Supprimer',
       isDestructive: true,
     );
