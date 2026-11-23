@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
 
+import '../../features/active_workout/presentation/widgets/active_session_banner.dart';
 import '../../shared/widgets/app_bottom_navigation.dart';
 
 class AppShell extends StatelessWidget {
@@ -11,7 +12,12 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          Expanded(child: navigationShell),
+          const ActiveSessionBanner(),
+        ],
+      ),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: navigationShell.currentIndex,
         onSelected: (index) => navigationShell.goBranch(

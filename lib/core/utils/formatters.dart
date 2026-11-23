@@ -53,4 +53,18 @@ abstract final class Formatters {
     final rest = seconds % 60;
     return rest == 0 ? '$minutes min' : '$minutes min $rest';
   }
+
+  /// Durée au format chronomètre : « 00:42:10 ».
+  static String clock(Duration d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.inHours)}:${two(d.inMinutes.remainder(60))}:'
+        '${two(d.inSeconds.remainder(60))}';
+  }
+
+  /// Minuteur de repos : « 01:24 ».
+  static String minutesSeconds(int totalSeconds) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final s = totalSeconds < 0 ? 0 : totalSeconds;
+    return '${two(s ~/ 60)}:${two(s % 60)}';
+  }
 }

@@ -6,4 +6,6 @@ abstract final class FirebaseConstants {
   static const favorites = 'favorites';
   static const workoutPlans = 'workout_plans';
   static const planExercises = 'exercises';
+  static const sessionExercises = 'exercises';
+  static const sessionSets = 'sets';
 }

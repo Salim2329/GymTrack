@@ -14,8 +14,24 @@ import '../providers/workout_plan_providers.dart';
 import '../widgets/plan_card.dart';
 import '../../domain/entities/workout_plan.dart';
 
+import '../../../active_workout/presentation/providers/active_workout_providers.dart';
+import '../../../active_workout/presentation/widgets/start_session_helpers.dart';
+
 class WorkoutsHomePage extends ConsumerWidget {
   const WorkoutsHomePage({super.key});
+
+  Future<void> _startFree(BuildContext context, WidgetRef ref) async {
+    if (await offerResumeIfActive(context, ref)) return;
+    try {
+      await ref.read(activeSessionProvider.notifier).startFree();
+      if (context.mounted) context.push(AppRoutes.activeWorkout);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(Failure.from(error).message)));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,6 +49,18 @@ class WorkoutsHomePage extends ConsumerWidget {
               subtitle: const Text('Parcourir, rechercher, mettre en favori'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.exercises),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.play_circle_outline),
+              title: const Text('Séance libre'),
+              subtitle: const Text(
+                'Sans programme : ajoute les exercices en route',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _startFree(context, ref),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

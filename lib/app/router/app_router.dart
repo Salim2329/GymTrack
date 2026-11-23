@@ -22,6 +22,10 @@ import '../../features/workout_plans/presentation/pages/exercise_picker_page.dar
 import '../../features/workout_plans/presentation/pages/plan_detail_page.dart';
 import '../../features/workout_plans/presentation/pages/plan_editor_page.dart';
 
+import '../../features/active_workout/domain/entities/session_summary.dart';
+import '../../features/active_workout/presentation/pages/active_workout_page.dart';
+import '../../features/active_workout/presentation/pages/workout_summary_page.dart';
+
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
@@ -45,6 +49,9 @@ abstract final class AppRoutes {
   static String planDetail(String id) => '/workouts/plans/$id';
   static String planEdit(String id) => '/workouts/plans/$id/edit';
   static const exercisePicker = '/workouts/exercise-picker';
+
+  static const activeWorkout = '/workouts/active';
+  static const workoutSummary = '/workouts/summary';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -151,6 +158,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                             PlanEditorPage(planId: state.pathParameters['id']),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'active',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ActiveWorkoutPage(),
+                  ),
+                  GoRoute(
+                    path: 'summary',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    // Sans résumé (par exemple après un redémarrage), retour au Dashboard.
+                    redirect: (context, state) => state.extra is SessionSummary
+                        ? null
+                        : AppRoutes.dashboard,
+                    builder: (context, state) => WorkoutSummaryPage(
+                      summary: state.extra! as SessionSummary,
+                    ),
                   ),
                   GoRoute(
                     path: 'exercise-picker',

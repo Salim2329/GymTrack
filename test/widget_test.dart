@@ -7,6 +7,9 @@ import 'package:gymtrack/features/history/domain/entities/workout_session_summar
 import 'package:gymtrack/features/history/presentation/providers/history_providers.dart';
 import 'package:gymtrack/features/profile/domain/entities/user_profile.dart';
 import 'package:gymtrack/features/profile/presentation/providers/profile_providers.dart';
+import 'package:gymtrack/features/active_workout/presentation/providers/active_workout_providers.dart';
+
+import 'helpers/fakes.dart';
 
 void main() {
   testWidgets('connecté sans séance : Dashboard avec état vide', (
@@ -25,6 +28,9 @@ void main() {
           ),
           completedSessionsProvider.overrideWith(
             (ref) => Stream.value(const <WorkoutSessionSummary>[]),
+          ),
+          activeSessionStoreProvider.overrideWithValue(
+            InMemoryActiveSessionStore(),
           ),
         ],
         child: const GymTrackApp(),

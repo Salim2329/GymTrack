@@ -16,11 +16,35 @@ import '../../../exercises/domain/entities/exercise.dart';
 import '../../../exercises/presentation/providers/exercise_providers.dart';
 import '../../domain/entities/workout_plan.dart';
 import '../providers/workout_plan_providers.dart';
+import '../../../active_workout/presentation/providers/active_workout_providers.dart';
+import '../../../active_workout/presentation/widgets/start_session_helpers.dart';
+import '../../../../shared/widgets/primary_button.dart';
 
 class PlanDetailPage extends ConsumerWidget {
   const PlanDetailPage({super.key, required this.planId});
 
   final String planId;
+
+  Future<void> _start(
+    BuildContext context,
+    WidgetRef ref,
+    WorkoutPlan plan,
+    List<PlanExercise> items,
+    Map<String, Exercise> catalog,
+  ) async {
+    if (await offerResumeIfActive(context, ref)) return;
+    try {
+      await ref
+          .read(activeSessionProvider.notifier)
+          .startFromPlan(plan: plan, items: items, catalog: catalog);
+      if (context.mounted) context.push(AppRoutes.activeWorkout);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(Failure.from(error).message)));
+      }
+    }
+  }
 
   Future<void> _toggleArchive(
     BuildContext context,
@@ -154,6 +178,14 @@ class PlanDetailPage extends ConsumerWidget {
                     plan.description!.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   Text(plan.description!, style: AppTextStyles.body),
+                ],
+                if (plan.isActive && items.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  PrimaryButton(
+                    label: 'Démarrer la séance',
+                    icon: Icons.play_arrow,
+                    onPressed: () => _start(context, ref, plan, items, byId),
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 Text('Exercices (${items.length})', style: AppTextStyles.title),
