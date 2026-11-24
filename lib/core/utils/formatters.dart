@@ -67,4 +67,38 @@ abstract final class Formatters {
     final s = totalSeconds < 0 ? 0 : totalSeconds;
     return '${two(s ~/ 60)}:${two(s % 60)}';
   }
+
+  static const _weekdays = [
+    'lun.',
+    'mar.',
+    'mer.',
+    'jeu.',
+    'ven.',
+    'sam.',
+    'dim.',
+  ];
+  static const _monthNames = [
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
+  ];
+
+  /// « lun. 23 nov. »
+  static String dateWithWeekday(DateTime d) =>
+      '${_weekdays[d.weekday - 1]} ${shortDate(d)}';
+
+  /// « Novembre 2026 »
+  static String monthYear(DateTime d) {
+    final name = _monthNames[d.month - 1];
+    return '${name[0].toUpperCase()}${name.substring(1)} ${d.year}';
+  }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../../history/presentation/providers/history_providers.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -332,6 +334,7 @@ class ActiveSessionNotifier extends AsyncNotifier<ActiveSession?> {
       debugPrint('Brouillon non supprimé : $error');
     }
     state = const AsyncData(null);
+    ref.invalidate(historyListProvider); // l'historique se recharge
     return summary;
   }
 

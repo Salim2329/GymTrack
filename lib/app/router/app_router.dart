@@ -26,6 +26,9 @@ import '../../features/active_workout/domain/entities/session_summary.dart';
 import '../../features/active_workout/presentation/pages/active_workout_page.dart';
 import '../../features/active_workout/presentation/pages/workout_summary_page.dart';
 
+import '../../features/history/presentation/pages/history_page.dart';
+import '../../features/history/presentation/pages/session_detail_page.dart';
+
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
@@ -52,6 +55,8 @@ abstract final class AppRoutes {
 
   static const activeWorkout = '/workouts/active';
   static const workoutSummary = '/workouts/summary';
+
+  static String sessionDetail(String id) => '/history/$id';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -199,10 +204,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.history,
-                builder: (context, state) => const PlaceholderPage(
-                  title: 'Historique',
-                  icon: Icons.history,
-                ),
+                builder: (context, state) => const HistoryPage(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => SessionDetailPage(
+                      sessionId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

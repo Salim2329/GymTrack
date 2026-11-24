@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import 'app_exception.dart';
 
@@ -23,6 +24,9 @@ Future<T> guardFirestore<T>(
       code: 'timeout',
     );
   } on FirebaseException catch (e) {
+    // Le message complet contient, par exemple, le lien de création d'un
+    // index manquant : on le garde dans le journal de développement.
+    debugPrint('Firestore ${e.code} : ${e.message}');
     throw AppException(_messageFor(e.code), code: e.code);
   }
 }
@@ -33,6 +37,9 @@ String _messageFor(String code) {
       return 'Accès refusé. Reconnecte-toi puis réessaie.';
     case 'unavailable':
       return 'Connexion impossible. Vérifie ta connexion internet.';
+    case 'failed-precondition':
+      return 'Configuration Firestore incomplète (un index est probablement '
+          'manquant). Consulte le journal de l\'application.';
     default:
       return 'Une erreur est survenue. Réessaie.';
   }
