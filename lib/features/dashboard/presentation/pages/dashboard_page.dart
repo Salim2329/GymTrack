@@ -21,6 +21,7 @@ import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/dashboard_stats.dart';
 import '../providers/dashboard_providers.dart';
+import '../../../progress/presentation/providers/progress_providers.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -30,7 +31,7 @@ class DashboardPage extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider).value;
     final user = ref.watch(currentUserProvider);
     final stats = ref.watch(dashboardStatsProvider);
-
+    final latestWeight = ref.watch(latestWeightKgProvider);
     final rawName = profile?.displayName ?? user?.displayName ?? '';
     final name = rawName.trim().isEmpty ? 'athlète' : rawName.trim();
     final inPounds = profile?.weightUnit == WeightUnit.lb;
@@ -48,6 +49,7 @@ class DashboardPage extends ConsumerWidget {
             stats: data,
             profile: profile,
             inPounds: inPounds,
+            weightKg: latestWeight ?? profile?.currentWeightKg,
           ),
         ),
       ),
@@ -61,17 +63,18 @@ class _DashboardContent extends StatelessWidget {
     required this.stats,
     required this.profile,
     required this.inPounds,
+    required this.weightKg,
   });
 
   final String name;
   final DashboardStats stats;
   final UserProfile? profile;
   final bool inPounds;
+  final double? weightKg;
 
   @override
   Widget build(BuildContext context) {
-    final weightKg = profile?.currentWeightKg;
-
+    final weight = weightKg;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
@@ -124,11 +127,11 @@ class _DashboardContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         StatCard(
-          value: weightKg == null
+          value: weight == null
               ? '—'
-              : Formatters.weight(weightKg, inPounds: inPounds),
-          label: weightKg == null
-              ? 'Poids actuel (à renseigner dans ton profil)'
+              : Formatters.weight(weight, inPounds: inPounds),
+          label: weight == null
+              ? 'Poids actuel (ajoute une mesure dans Stats)'
               : 'Poids actuel',
         ),
         const SizedBox(height: AppSpacing.lg),

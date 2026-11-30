@@ -10,7 +10,6 @@ import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
-import '../../shared/widgets/placeholder_page.dart';
 import 'app_shell.dart';
 
 import '../../features/exercises/presentation/pages/exercise_detail_page.dart';
@@ -28,6 +27,8 @@ import '../../features/active_workout/presentation/pages/workout_summary_page.da
 
 import '../../features/history/presentation/pages/history_page.dart';
 import '../../features/history/presentation/pages/session_detail_page.dart';
+import '../../features/progress/presentation/pages/measurement_form_page.dart';
+import '../../features/progress/presentation/pages/stats_home_page.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -57,6 +58,10 @@ abstract final class AppRoutes {
   static const workoutSummary = '/workouts/summary';
 
   static String sessionDetail(String id) => '/history/$id';
+
+  static const measurementNew = '/statistics/measurements/new';
+  static String measurementEdit(String id) =>
+      '/statistics/measurements/$id/edit';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -193,10 +198,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.statistics,
-                builder: (context, state) => const PlaceholderPage(
-                  title: 'Statistiques',
-                  icon: Icons.bar_chart,
-                ),
+                builder: (context, state) => const StatsHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'measurements/new',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const MeasurementFormPage(),
+                  ),
+                  GoRoute(
+                    path: 'measurements/:id/edit',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => MeasurementFormPage(
+                      measurementId: state.pathParameters['id'],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

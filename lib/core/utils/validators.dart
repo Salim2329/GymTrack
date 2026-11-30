@@ -57,7 +57,7 @@ abstract final class Validators {
         return '$field doit être ${integer ? 'un nombre entier' : 'un nombre'}.';
       }
       if (number < min || number > max) {
-        return '$field doit être compris entre ${min.round()} et ${max.round()}.';
+        return '$field doit être comprise entre ${min.round()} et ${max.round()}.';
       }
       return null;
     };

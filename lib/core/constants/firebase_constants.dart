@@ -8,4 +8,5 @@ abstract final class FirebaseConstants {
   static const planExercises = 'exercises';
   static const sessionExercises = 'exercises';
   static const sessionSets = 'sets';
+  static const bodyMeasurements = 'body_measurements';
 }

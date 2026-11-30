@@ -101,4 +101,21 @@ abstract final class Formatters {
     final name = _monthNames[d.month - 1];
     return '${name[0].toUpperCase()}${name.substring(1)} ${d.year}';
   }
+
+  /// Nombre avec décimales utiles seulement : « 75 », « 75,5 ».
+  static String decimal(double value, {int digits = 1}) {
+    var text = value.toStringAsFixed(digits).replaceAll('.', ',');
+    if (digits > 0 && text.contains(',')) {
+      text = text.replaceFirst(RegExp(r',?0+$'), '');
+    }
+    return text;
+  }
+
+  /// Variation avec signe : « +1,2 », « −0,8 », « 0 ».
+  static String signed(double value, {int digits = 1}) {
+    final rounded = double.parse(value.toStringAsFixed(digits));
+    if (rounded == 0) return '0';
+    final sign = rounded > 0 ? '+' : '−';
+    return '$sign${decimal(rounded.abs(), digits: digits)}';
+  }
 }
