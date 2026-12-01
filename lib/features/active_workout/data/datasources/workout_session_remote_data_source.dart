@@ -4,6 +4,7 @@ import '../../../../core/constants/firebase_constants.dart';
 import '../../../../core/errors/firestore_guard.dart';
 import '../../domain/entities/active_session.dart';
 import '../../domain/entities/session_summary.dart';
+import '../../domain/session_logic.dart';
 
 class WorkoutSessionRemoteDataSource {
   WorkoutSessionRemoteDataSource(this._firestore);
@@ -68,6 +69,18 @@ class WorkoutSessionRemoteDataSource {
         'exerciseCount': session.exercises.length,
         'completedSets': summary.completedSets,
         'totalSets': summary.totalSets,
+        'exerciseResults': [
+          for (final r in SessionLogic.completedResults(session))
+            {
+              'exerciseId': r.exerciseId,
+              'name': r.name,
+              'categoryId': r.categoryId,
+              'sets': [
+                for (final s in r.sets)
+                  {'weightKg': s.weightKg, 'reps': s.reps},
+              ],
+            },
+        ],
         'notes': null,
         'createdAt': started,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -83,6 +96,7 @@ class WorkoutSessionRemoteDataSource {
           'exerciseNameSnapshot': exercise.name,
           'order': i + 1,
           'createdAt': started,
+          'categoryId': exercise.categoryId,
         });
 
         for (var j = 0; j < exercise.sets.length; j++) {

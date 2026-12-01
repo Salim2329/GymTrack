@@ -1,6 +1,15 @@
 import 'entities/active_session.dart';
 import 'entities/session_summary.dart';
 
+typedef SetResultRecord = ({double weightKg, int reps});
+
+typedef ExerciseResultRecord = ({
+  String exerciseId,
+  String name,
+  String categoryId,
+  List<SetResultRecord> sets,
+});
+
 abstract final class SessionLogic {
   /// Volume d'une série : poids × répétitions, uniquement si validée.
   static double setVolume(SetEntry set) =>
@@ -107,5 +116,22 @@ abstract final class SessionLogic {
         'Transition impossible : ${session.status.value} → ${next.value}',
       );
     }
+  }
+
+  /// Séries validées par exercice (les exercices sans série validée sont omis).
+  static List<ExerciseResultRecord> completedResults(ActiveSession session) {
+    return [
+      for (final e in session.exercises)
+        if (e.sets.any((s) => s.isCompleted))
+          (
+            exerciseId: e.exerciseId,
+            name: e.name,
+            categoryId: e.categoryId,
+            sets: [
+              for (final s in e.sets)
+                if (s.isCompleted) (weightKg: s.weightKg, reps: s.reps),
+            ],
+          ),
+    ];
   }
 }

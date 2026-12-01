@@ -101,6 +101,7 @@ class ActiveSessionNotifier extends AsyncNotifier<ActiveSession?> {
             for (var i = 0; i < item.targetSets; i++)
               SetEntry(id: _uuid.v4(), reps: item.targetReps),
           ],
+          categoryId: exercise.categoryId,
         ),
       );
     }
@@ -180,6 +181,7 @@ class ActiveSessionNotifier extends AsyncNotifier<ActiveSession?> {
               sets: [
                 for (var i = 0; i < 3; i++) SetEntry(id: _uuid.v4(), reps: 10),
               ],
+              categoryId: e.categoryId,
             ),
         ],
       ),

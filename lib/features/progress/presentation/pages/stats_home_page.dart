@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/empty_state_view.dart';
 import '../../../progress/presentation/widgets/body_progress_view.dart';
+import '../../../statistics/presentation/widgets/performance_stats_view.dart';
 
 class StatsHomePage extends StatelessWidget {
   const StatsHomePage({super.key});
@@ -15,21 +15,13 @@ class StatsHomePage extends StatelessWidget {
           title: const Text('Statistiques'),
           bottom: const TabBar(
             tabs: [
-              Tab(text: 'Corps'),
               Tab(text: 'Performances'),
+              Tab(text: 'Corps'),
             ],
           ),
         ),
         body: const TabBarView(
-          children: [
-            BodyProgressView(),
-            // Remplacé à l'étape 13 (volume, fréquence, records).
-            EmptyStateView(
-              icon: Icons.bar_chart,
-              title: 'Bientôt disponible',
-              message: 'Les statistiques de performance arrivent à la prochaine étape.',
-            ),
-          ],
+          children: [PerformanceStatsView(), BodyProgressView()],
         ),
       ),
     );

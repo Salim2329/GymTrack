@@ -279,4 +279,52 @@ void main() {
     expect(Formatters.minutesSeconds(84), '01:24');
     expect(Formatters.minutesSeconds(-5), '00:00');
   });
+  test(
+    'completedResults : séries validées par exercice, catégorie comprise',
+    () {
+      final session = ActiveSession(
+        id: 's',
+        name: 'Test',
+        status: SessionStatus.inProgress,
+        startedAt: DateTime(2026, 11, 23),
+        exercises: const [
+          SessionExercise(
+            id: 'e1',
+            exerciseId: 'bench',
+            name: 'Développé couché',
+            categoryId: 'chest',
+            sets: [
+              SetEntry(id: 'a', weightKg: 60, reps: 10, isCompleted: true),
+              SetEntry(id: 'b', weightKg: 100, reps: 5), // non validée
+            ],
+          ),
+          SessionExercise(
+            id: 'e2',
+            exerciseId: 'dips',
+            name: 'Dips',
+            categoryId: 'triceps',
+            sets: [SetEntry(id: 'c', reps: 12)], // aucune série validée
+          ),
+        ],
+      );
+
+      final results = SessionLogic.completedResults(session);
+
+      expect(results, hasLength(1)); // Dips omis
+      expect(results.first.exerciseId, 'bench');
+      expect(results.first.categoryId, 'chest');
+      expect(results.first.sets, [(weightKg: 60.0, reps: 10)]);
+    },
+  );
+
+  test('les brouillons sans catégorie restent lisibles', () {
+    final json = {
+      'id': 'e',
+      'exerciseId': 'x',
+      'name': 'Ancien brouillon',
+      'restSeconds': 90,
+      'sets': <Map<String, dynamic>>[],
+    };
+    expect(SessionExercise.fromJson(json).categoryId, '');
+  });
 }

@@ -91,6 +91,7 @@ class SessionExercise {
     required this.exerciseId,
     required this.name,
     required this.sets,
+    this.categoryId = '',
     this.restSeconds = 90,
   });
 
@@ -99,6 +100,9 @@ class SessionExercise {
 
   /// Nom au moment de la séance (snapshot, voir 8.5).
   final String name;
+
+  /// Catégorie musculaire de l'exercice (vide : inconnue).
+  final String categoryId;
   final int restSeconds;
   final List<SetEntry> sets;
 
@@ -106,6 +110,7 @@ class SessionExercise {
     id: id,
     exerciseId: exerciseId,
     name: name,
+    categoryId: categoryId,
     restSeconds: restSeconds,
     sets: sets ?? this.sets,
   );
@@ -114,6 +119,7 @@ class SessionExercise {
     'id': id,
     'exerciseId': exerciseId,
     'name': name,
+    'categoryId': categoryId,
     'restSeconds': restSeconds,
     'sets': sets.map((s) => s.toJson()).toList(),
   };
@@ -123,6 +129,7 @@ class SessionExercise {
         id: json['id'] as String,
         exerciseId: json['exerciseId'] as String,
         name: json['name'] as String,
+        categoryId: (json['categoryId'] as String?) ?? '',
         restSeconds: (json['restSeconds'] as num).toInt(),
         sets: (json['sets'] as List)
             .map((s) => SetEntry.fromJson(s as Map<String, dynamic>))
