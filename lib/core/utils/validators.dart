@@ -62,4 +62,24 @@ abstract final class Validators {
       return null;
     };
   }
+
+  /// Champ obligatoire : un nombre dans [min, max].
+  static String? Function(String?) requiredInRange({
+    required String field,
+    required double min,
+    required double max,
+    bool integer = false,
+  }) {
+    final inRange = optionalInRange(
+      field: field,
+      min: min,
+      max: max,
+      integer: integer,
+    );
+    return (value) {
+      if (value == null || value.trim().isEmpty)
+        return '$field est obligatoire.';
+      return inRange(value);
+    };
+  }
 }

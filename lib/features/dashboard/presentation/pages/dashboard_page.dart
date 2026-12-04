@@ -22,6 +22,9 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/dashboard_stats.dart';
 import '../providers/dashboard_providers.dart';
 import '../../../progress/presentation/providers/progress_providers.dart';
+import '../../../goals/domain/entities/goal.dart';
+import '../../../goals/presentation/providers/goal_providers.dart';
+import '../../../goals/presentation/widgets/goal_card.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -32,6 +35,8 @@ class DashboardPage extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final stats = ref.watch(dashboardStatsProvider);
     final latestWeight = ref.watch(latestWeightKgProvider);
+    final goals =
+        ref.watch(goalEvaluationsProvider).value ?? const <GoalEvaluation>[];
     final rawName = profile?.displayName ?? user?.displayName ?? '';
     final name = rawName.trim().isEmpty ? 'athlète' : rawName.trim();
     final inPounds = profile?.weightUnit == WeightUnit.lb;
@@ -50,6 +55,7 @@ class DashboardPage extends ConsumerWidget {
             profile: profile,
             inPounds: inPounds,
             weightKg: latestWeight ?? profile?.currentWeightKg,
+            goals: goals,
           ),
         ),
       ),
@@ -64,6 +70,7 @@ class _DashboardContent extends StatelessWidget {
     required this.profile,
     required this.inPounds,
     required this.weightKg,
+    required this.goals,
   });
 
   final String name;
@@ -71,6 +78,7 @@ class _DashboardContent extends StatelessWidget {
   final UserProfile? profile;
   final bool inPounds;
   final double? weightKg;
+  final List<GoalEvaluation> goals;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +142,38 @@ class _DashboardContent extends StatelessWidget {
               ? 'Poids actuel (ajoute une mesure dans Stats)'
               : 'Poids actuel',
         ),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeader(
+          title: 'Objectifs',
+          actionLabel: 'Voir tout',
+          onAction: () => context.push(AppRoutes.goals),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (goals.where((g) => g.goal.status == GoalStatus.inProgress).isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: EmptyStateView(
+                icon: Icons.flag_outlined,
+                title: 'Aucun objectif en cours',
+                message: 'Fixe-toi un objectif : séances par semaine, poids, charge…',
+                actionLabel: 'Créer un objectif',
+                onAction: () => context.push(AppRoutes.goalNew),
+              ),
+            ),
+          )
+        else
+          for (final e
+              in goals
+                  .where((g) => g.goal.status == GoalStatus.inProgress)
+                  .take(3)) ...[
+            GoalCard(
+              evaluation: e,
+              inPounds: inPounds,
+              onTap: () => context.push(AppRoutes.goalEdit(e.goal.id)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         const SizedBox(height: AppSpacing.lg),
         const SectionHeader(title: 'Dernières séances'),
         const SizedBox(height: AppSpacing.sm),

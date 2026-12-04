@@ -15,7 +15,10 @@ import '../../../exercises/presentation/providers/exercise_providers.dart';
 /// Sélection d'exercices à ajouter à un programme. Retourne la liste des
 /// identifiants choisis (dans l'ordre de sélection).
 class ExercisePickerPage extends ConsumerStatefulWidget {
-  const ExercisePickerPage({super.key});
+  const ExercisePickerPage({super.key, this.single = false});
+
+  /// Un seul exercice : un toucher valide et ferme l'écran.
+  final bool single;
 
   @override
   ConsumerState<ExercisePickerPage> createState() => _ExercisePickerPageState();
@@ -44,7 +47,9 @@ class _ExercisePickerPageState extends ConsumerState<ExercisePickerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Choisir des exercices'),
+        title: Text(
+          widget.single ? 'Choisir un exercice' : 'Choisir des exercices',
+        ),
         leading: BackButton(onPressed: () => context.pop()),
       ),
       body: Column(
@@ -114,6 +119,16 @@ class _ExercisePickerPageState extends ConsumerState<ExercisePickerPage> {
                   itemCount: shown.length,
                   itemBuilder: (context, index) {
                     final exercise = shown[index];
+                    if (widget.single) {
+                      return ListTile(
+                        title: Text(exercise.name),
+                        subtitle: Text(
+                          '${categoryNames[exercise.categoryId] ?? exercise.categoryId}'
+                          ' · ${exercise.equipment.label}',
+                        ),
+                        onTap: () => context.pop(<String>[exercise.id]),
+                      );
+                    }
                     return CheckboxListTile(
                       value: _selected.contains(exercise.id),
                       onChanged: (v) => _toggle(exercise.id, v ?? false),
@@ -128,19 +143,20 @@ class _ExercisePickerPageState extends ConsumerState<ExercisePickerPage> {
               },
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: PrimaryButton(
-                label: _selected.isEmpty
-                    ? 'Sélectionne des exercices'
-                    : 'Ajouter (${_selected.length})',
-                onPressed: _selected.isEmpty
-                    ? null
-                    : () => context.pop(List<String>.of(_selected)),
+          if (!widget.single)
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: PrimaryButton(
+                  label: _selected.isEmpty
+                      ? 'Sélectionne des exercices'
+                      : 'Ajouter (${_selected.length})',
+                  onPressed: _selected.isEmpty
+                      ? null
+                      : () => context.pop(List<String>.of(_selected)),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
