@@ -37,10 +37,7 @@ flutter_material.Widget app(
     ),
     ...overrides,
   ],
-  child: flutter_material.MaterialApp(
-    theme: AppTheme.dark,
-    home: home,
-  ),
+  child: flutter_material.MaterialApp(theme: AppTheme.dark, home: home),
 );
 
 void main() {

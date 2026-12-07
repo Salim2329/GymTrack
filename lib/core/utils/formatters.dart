@@ -118,4 +118,16 @@ abstract final class Formatters {
     final sign = rounded > 0 ? '+' : '−';
     return '$sign${decimal(rounded.abs(), digits: digits)}';
   }
+
+  /// « lun. », « mar. »… (1 = lundi).
+  static String weekdayShort(int weekday) => _weekdays[weekday - 1];
+
+  /// Minutes depuis minuit → « 18:30 ».
+  static String minutesToClock(int minutes) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(minutes ~/ 60)}:${two(minutes % 60)}';
+  }
+
+  /// Heure d'une date → « 18:30 ».
+  static String time(DateTime d) => minutesToClock(d.hour * 60 + d.minute);
 }

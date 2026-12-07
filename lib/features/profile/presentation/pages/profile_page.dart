@@ -16,6 +16,7 @@ import '../../../../shared/widgets/secondary_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/profile_providers.dart';
+import '../../../notifications/presentation/providers/notification_providers.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -104,6 +105,15 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('Notifications et rappels'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.notificationSettings),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               PrimaryButton(
                 label: 'Modifier le profil',
                 icon: Icons.edit_outlined,
@@ -120,6 +130,10 @@ class ProfilePage extends ConsumerWidget {
                     confirmLabel: 'Se déconnecter',
                   );
                   if (confirmed) {
+                    // Les rappels appartiennent au compte : on les annule.
+                    try {
+                      await ref.read(notificationServiceProvider).cancelAll();
+                    } catch (_) {}
                     await ref.read(authControllerProvider.notifier).signOut();
                   }
                 },

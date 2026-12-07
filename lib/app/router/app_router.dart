@@ -32,6 +32,8 @@ import '../../features/progress/presentation/pages/stats_home_page.dart';
 
 import '../../features/goals/presentation/pages/goal_form_page.dart';
 import '../../features/goals/presentation/pages/goals_page.dart';
+import '../../features/notifications/presentation/pages/notification_settings_page.dart';
+import '../../features/planning/presentation/pages/planned_session_form_page.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -68,6 +70,10 @@ abstract final class AppRoutes {
   static const goals = '/dashboard/goals';
   static const goalNew = '/dashboard/goals/new';
   static String goalEdit(String id) => '/dashboard/goals/$id';
+
+  static const plannedNew = '/history/planned/new';
+  static String plannedEdit(String id) => '/history/planned/$id';
+  static const notificationSettings = '/profile/notifications';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -249,6 +255,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const HistoryPage(),
                 routes: [
                   GoRoute(
+                    path: 'planned/new',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => PlannedSessionFormPage(
+                      initialDate: state.extra is DateTime
+                          ? state.extra as DateTime
+                          : null,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'planned/:plannedId',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => PlannedSessionFormPage(
+                      plannedId: state.pathParameters['plannedId'],
+                    ),
+                  ),
+                  GoRoute(
                     path: ':id',
                     builder: (context, state) => SessionDetailPage(
                       sessionId: state.pathParameters['id']!,
@@ -268,6 +290,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'edit',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const EditProfilePage(),
+                  ),
+                  GoRoute(
+                    path: 'notifications',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        const NotificationSettingsPage(),
                   ),
                 ],
               ),

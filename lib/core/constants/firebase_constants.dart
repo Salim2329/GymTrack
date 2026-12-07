@@ -10,4 +10,5 @@ abstract final class FirebaseConstants {
   static const sessionSets = 'sets';
   static const bodyMeasurements = 'body_measurements';
   static const goals = 'goals';
+  static const plannedSessions = 'planned_sessions';
 }
