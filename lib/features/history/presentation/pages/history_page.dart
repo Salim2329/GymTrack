@@ -75,8 +75,149 @@ class HistoryPage extends ConsumerWidget {
           children: [
             Column(
               children: [
-                // ... tout le contenu existant du Column (puces de période,
-                // puces de programme, barre de chargement, liste) ...
+                SizedBox(
+                  height: 52,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    children: [
+                      for (final period in HistoryPeriod.values)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: ChoiceChip(
+                            label: Text(period.label),
+                            selected: filters.period == period,
+                            onSelected: (_) =>
+                                filtersNotifier.setPeriod(period),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (plans.isNotEmpty)
+                  SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            right: AppSpacing.sm,
+                          ),
+                          child: ChoiceChip(
+                            label: const Text('Tous les programmes'),
+                            selected: filters.planId == null,
+                            onSelected: (_) => filtersNotifier.setPlan(null),
+                          ),
+                        ),
+                        for (final plan in plans)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: ChoiceChip(
+                              label: Text(plan.name),
+                              selected: filters.planId == plan.id,
+                              onSelected: (_) =>
+                                  filtersNotifier.setPlan(plan.id),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                if (listAsync.isLoading && listAsync.hasValue)
+                  const LinearProgressIndicator(minHeight: 2),
+                Expanded(
+                  child: listAsync.when(
+                    skipLoadingOnReload: true,
+                    loading: () => const LoadingView(),
+                    error: (error, _) => ErrorView(
+                      message: Failure.from(error).message,
+                      onRetry: () => ref.invalidate(historyListProvider),
+                    ),
+                    data: (state) {
+                      if (state.items.isEmpty) {
+                        return filters.isActive
+                            ? EmptyStateView(
+                                icon: Icons.search_off,
+                                title: 'Aucune séance pour ces filtres',
+                                message:
+                                    'Essaie une autre période ou un autre programme.',
+                                actionLabel: 'Réinitialiser les filtres',
+                                onAction: filtersNotifier.reset,
+                              )
+                            : const EmptyStateView(
+                                icon: Icons.history,
+                                title: 'Aucune séance terminée',
+                                message:
+                                    'Termine une séance : tu la retrouveras ici avec '
+                                    'ses exercices, ses charges et son volume.',
+                              );
+                      }
+
+                      final entries = _buildEntries(state.items);
+                      return NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification.metrics.extentAfter < 300) {
+                            ref
+                                .read(historyListProvider.notifier)
+                                .loadMore();
+                          }
+                          return false;
+                        },
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            ref.invalidate(historyListProvider);
+                            await ref.read(historyListProvider.future);
+                          },
+                          child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            itemCount: entries.length + 1,
+                            itemBuilder: (context, index) {
+                              if (index == entries.length) {
+                                return _Footer(state: state);
+                              }
+                              final entry = entries[index];
+                              return switch (entry) {
+                                _HeaderEntry() => Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.md,
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                  child: Text(
+                                    entry.label,
+                                    style: AppTextStyles.title,
+                                  ),
+                                ),
+                                _SessionEntry() => Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                  child: SessionCard(
+                                    session: entry.session,
+                                    inPounds: inPounds,
+                                    onTap: () => context.push(
+                                      AppRoutes.sessionDetail(
+                                        entry.session.id,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              };
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
             ),
             const CalendarView(),
